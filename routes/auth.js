@@ -4,13 +4,21 @@ const passport = require('passport');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 
+// Pages for visitors only (login, register): a logged-in user goes to their notes
+function guestOnly(req, res, next) {
+    if (req.isAuthenticated()) {
+        return res.redirect('/notes');
+    }
+    next();
+}
+
 // Show register page
-router.get('/register', (req, res) => {
+router.get('/register', guestOnly, (req, res) => {
     res.render('register');
 });
 
 // Handle register form
-router.post('/register', async (req, res) => {
+router.post('/register', guestOnly, async (req, res) => {
     try {
         const { username, password } = req.body;
 
@@ -36,6 +44,8 @@ router.post('/register', async (req, res) => {
 
         await User.create({ username, password: hashedPassword });
 
+        // One-time message shown on the login page (see index.js)
+        req.session.flash = { type: 'success', message: 'Your account was created. Please log in.' };
         res.redirect('/login');
     } catch (err) {
         console.log(err);
@@ -44,12 +54,12 @@ router.post('/register', async (req, res) => {
 });
 
 // Show login page
-router.get('/login', (req, res) => {
+router.get('/login', guestOnly, (req, res) => {
     res.render('login');
 });
 
 // Handle login form
-router.post('/login', (req, res, next) => {
+router.post('/login', guestOnly, (req, res, next) => {
     passport.authenticate('local', (err, user, info) => {
         if (err) return next(err);
         if (!user) {
@@ -68,6 +78,7 @@ router.get('/logout', (req, res) => {
         if (err) {
             console.log(err);
         }
+        req.session.flash = { type: 'success', message: 'You have logged out.' };
         res.redirect('/login');
     });
 });

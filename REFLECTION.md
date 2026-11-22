@@ -38,6 +38,16 @@ At the beginning, when I saw a long error message in the terminal, I would
 get worried. But by the end, I learned to read the error carefully. Usually,
 the error tells you exactly what the problem is, and in which file and line.
 
+**5. EJS partials keep the views clean**
+
+I used EJS partials for the parts that repeat on every page. `views/partials/header.ejs`
+holds the page head and the navigation bar, and `views/partials/footer.ejs` holds the
+footer. Every page includes them with `<%- include('partials/header') %>` (or
+`'../partials/header'` from the `notes` folder). Because the navigation lives in one
+file, I only had to change that one file to make it show different links when a user
+is logged in or logged out. Later I added a third partial, `views/partials/flash.ejs`,
+for the success and error messages.
+
 ## Challenges
 
 **Challenge 1: Passport Configuration**
@@ -72,11 +82,32 @@ If I started over, I would:
 2. **Test each feature before moving on** — sometimes I wrote multiple
    features and then tested them all at once, which made debugging harder.
 
-3. **Use partials in EJS** — I did not use partials in this project, but
-   I learned about them and I would use them to avoid repeating HTML code.
+3. **Plan the partials from the start** — I did use EJS partials (header and
+   footer), and they saved me from repeating HTML on every page. Next time I
+   would plan them from the beginning, for example a partial for messages,
+   instead of adding them as the project grows.
 
 4. **Commit to Git more often** — I should have made small commits after
    each working feature, instead of one big commit at the end.
+
+## Improvements After Instructor Feedback
+
+After my instructor's review, I improved the app in four ways:
+
+1. **PUT and DELETE methods** — updating a note now uses `PUT /notes/:id` and
+   deleting uses `DELETE /notes/:id`, which match what each operation does.
+   HTML forms can only send GET or POST, so I used the `method-override`
+   package: the form posts to `/notes/:id?_method=PUT` (or `DELETE`) and
+   Express handles it as the right method.
+2. **Clear error messages** — if an update or delete fails, the user now sees
+   why: the note no longer exists or is not theirs, the link is not valid,
+   a field is empty, or there was a server problem. When an update fails, the
+   form keeps what the user typed. Successful actions show a short confirmation.
+3. **Navigation based on login** — the navigation bar shows "Login" and
+   "Register" to visitors, and "My Notes", "Add Note" and "Logout" (with a
+   greeting) to logged-in users. Logged-in users who open the login or
+   register page are sent to their notes.
+4. **This reflection** — I corrected it to describe the EJS partials I used.
 
 ## Tools I Used
 

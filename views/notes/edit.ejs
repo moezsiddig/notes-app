@@ -4,13 +4,16 @@
 
     <h1 class="page-title">Edit Note</h1>
 
+    <%- include('../partials/flash') %>
+
     <div class="form-card">
 
         <% if (typeof error !== 'undefined') { %>
             <div class="error-msg"><%= error %></div>
         <% } %>
 
-        <form action="/notes/<%= note._id %>" method="POST">
+        <!-- Forms can only send POST; "?_method=PUT" makes Express treat it as PUT -->
+        <form action="/notes/<%= note._id %>?_method=PUT" method="POST">
             <label for="title">Title</label>
             <input type="text" id="title" name="title" value="<%= note.title %>" required />
 

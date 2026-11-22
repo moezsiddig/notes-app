@@ -12,6 +12,7 @@ Built with Node.js, Express, MongoDB, and EJS for my Software Development Bootca
 - EJS (view engine)
 - Passport.js (for login)
 - bcryptjs (for password hashing)
+- method-override (lets HTML forms send PUT and DELETE)
 
 ## How to Run
 
@@ -71,6 +72,7 @@ notes-app/
    📁 partials/
       📄 header.ejs
       📄 footer.ejs
+      📄 flash.ejs
       📄 login.ejs
       📄 register.ejs
 📄 .env
@@ -89,6 +91,14 @@ This app is server-rendered (EJS), so successful requests respond with an HTML
 page (`render`) or a `302` redirect rather than JSON. Validation errors are
 returned by re-rendering the same form with an `error` message.
 
+After a redirect, a one-time **flash message** (success or error) is shown on the
+next page. It is stored in the session (`req.session.flash`), passed to every view
+through `res.locals.flash`, displayed by `views/partials/flash.ejs`, and then removed.
+
+HTML forms can only send `GET` and `POST`, so the app uses
+[method-override](https://www.npmjs.com/package/method-override): the edit form posts to
+`/notes/:id?_method=PUT` and the delete button posts to `/notes/:id?_method=DELETE`.
+
 ### Auth Routes
 
 #### `GET /register`
@@ -101,7 +111,8 @@ Creates a new user account.
 ```json
 { "username": "string (min 3 chars)", "password": "string (min 6 chars)" }
 ```
-**Response (success):** `302` redirect to `/login`
+**Response (success):** `302` redirect to `/login` with the flash message
+`Your account was created. Please log in.`
 **Response (error):** re-renders `register` with one of:
 `All fields are required` · `Username must be at least 3 characters` ·
 `Password must be at least 6 characters` · `Username already exists`
@@ -120,7 +131,10 @@ Authenticates a user via Passport's local strategy.
 **Response (error):** re-renders `login` with an authentication error message
 
 #### `GET /logout`
-Ends the session. **Response:** `302` redirect to `/login`
+Ends the session. **Response:** `302` redirect to `/login` with the flash message `You have logged out.`
+
+> `GET /login`, `POST /login`, `GET /register` and `POST /register` are for visitors
+> only: a user who is already logged in is redirected to `/notes`.
 
 ### Notes Routes
 All routes below require an authenticated session (`checkAuth` middleware) and
@@ -141,25 +155,37 @@ Creates a new note for the logged-in user.
 ```json
 { "title": "string", "content": "string" }
 ```
-**Response (success):** `302` redirect to `/notes`
-**Response (error):** re-renders `notes/new` with `{ error: "All fields are required" }`
+**Response (success):** `302` redirect to `/notes` with `Your note "…" was saved.`
+**Response (error):** `400`, re-renders `notes/new` with
+`{ error: "Both the title and the content are required.", title, content }`
+(the typed values are kept)
 
 #### `GET /notes/:id/edit`
 Renders the edit form for one of the user's own notes.
-**Response:** renders `notes/edit` with `{ note }`, or redirects to `/notes` if not found/not owned
+**Response:** renders `notes/edit` with `{ note }`, or redirects to `/notes` with the error
+`That note could not be found. It may have been deleted.` if not found/not owned
 
-#### `POST /notes/:id`
-Updates a note's `title` and `content`.
+#### `PUT /notes/:id`
+Updates a note's `title` and `content`. (From the browser: `POST /notes/:id?_method=PUT`.)
 
 **Request body (form-encoded):**
 ```json
 { "title": "string", "content": "string" }
 ```
-**Response:** `302` redirect to `/notes` (on success, missing fields, or error)
+**Response (success):** `302` redirect to `/notes` with `Your note "…" was updated.`
+**Response (empty field):** `400`, re-renders `notes/edit` with the typed values and
+`Both the title and the content are required. Your changes were not saved.`
+**Response (not found / not owned):** `302` to `/notes` with
+`The note could not be updated: it no longer exists or it is not yours.`
+**Response (invalid id):** `302` to `/notes` with `The note could not be updated: the link is not valid.`
+**Response (server error):** `500`, re-renders `notes/edit` with the typed values and a "please try again" message
 
-#### `POST /notes/:id/delete`
-Deletes a note owned by the logged-in user.
-**Response:** `302` redirect to `/notes`
+#### `DELETE /notes/:id`
+Deletes a note owned by the logged-in user. (From the browser: `POST /notes/:id?_method=DELETE`.)
+**Response (success):** `302` redirect to `/notes` with `Your note "…" was deleted.`
+**Response (not found / not owned):** `302` to `/notes` with
+`The note could not be deleted: it no longer exists or it is not yours.`
+**Response (invalid id or server error):** `302` to `/notes` with a clear error message
 
 ### Data Models
 
@@ -184,6 +210,9 @@ Deletes a note owned by the logged-in user.
 - All passwords are hashed using bcrypt before saving
 - Each user can only see and edit their own notes
 - The app uses sessions to keep users logged in
+- The navigation changes when you log in or out (`currentUser` in `res.locals`)
+- Clear success and error messages after saving, updating or deleting a note
+- EJS partials for the header, footer and messages (`views/partials/`)
 
 ## Author
 
