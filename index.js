@@ -54,9 +54,13 @@ app.use('/', authRoutes);
 const noteRoutes = require('./routes/notes');
 app.use('/', noteRoutes);
 
-// Home page
+// Home page: signed-in users go to their notes, visitors go straight to login
+// (no "Please log in" message, since they didn't try to open a protected page).
 app.get('/', (req, res) => {
-    res.redirect('/notes');
+    if (req.isAuthenticated()) {
+        return res.redirect('/notes');
+    }
+    res.redirect('/login');
 });
 
 const PORT = process.env.PORT || 3000;
