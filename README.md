@@ -1,5 +1,7 @@
 # Notes App
 
+[![CI](https://github.com/moezsiddig/notes-app/actions/workflows/ci.yml/badge.svg)](https://github.com/moezsiddig/notes-app/actions/workflows/ci.yml)
+
 A simple note-taking app where users can register, login, and manage their own notes.
 
 Built with Node.js, Express, MongoDB, and EJS for my Software Development Bootcamp midterm project.
@@ -81,6 +83,10 @@ notes-app/
 📄 index.js
 📄 passportConfig.js
 📄 package.json
+📁 test/
+   📄 notes.test.js
+📁 .github/workflows/
+   📄 ci.yml
 📄 README.md
 📄 REFLECTION.md
 ```
@@ -204,6 +210,25 @@ Deletes a note owned by the logged-in user. (From the browser: `POST /notes/:id?
   "updatedAt": "Date (auto, via timestamps)"
 }
 ```
+
+## Tests and Continuous Integration
+
+The app has automated end-to-end tests in `test/notes.test.js`, written with
+Node's built-in test runner. They start the app, act like a browser (register,
+log in, create, update with PUT, delete with DELETE, try to change another
+user's note) and check the pages, redirects and messages.
+
+```
+npm test
+```
+
+On your computer the tests use a temporary in-memory MongoDB, so your real
+database is never touched.
+
+**GitHub Actions** (`.github/workflows/ci.yml`) runs the same tests on every
+push to `master` and on every pull request, on a fresh Ubuntu machine with a
+MongoDB Docker container. The badge at the top of this page shows whether the
+latest run passed.
 
 ## Notes
 

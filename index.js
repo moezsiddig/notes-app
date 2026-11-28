@@ -6,7 +6,6 @@ const methodOverride = require('method-override');
 const connectDB = require('./config/connectionDB');
 
 const app = express();
-connectDB();
 
 // Parse form data from POST requests
 app.use(express.urlencoded({ extended: true }));
@@ -63,8 +62,16 @@ app.get('/', (req, res) => {
     res.redirect('/login');
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`server running on port: ${PORT}`);
-});
+// Export the app so the automated tests can load it without starting the server
+module.exports = app;
+
+// Connect to the database and start the server only when this file is run
+// directly (npm start / node index.js), not when a test file loads it
+if (require.main === module) {
+    connectDB();
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`server running on port: ${PORT}`);
+    });
+}
 

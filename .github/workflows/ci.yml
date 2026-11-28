@@ -1,0 +1,44 @@
+# Continuous Integration for the Notes App.
+# Every push to master (and every pull request) runs the automated tests
+# on a fresh Ubuntu machine on GitHub. If a test fails, the run turns red.
+
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # A real MongoDB for the tests, running in a Docker container next to the job
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    steps:
+      # 1. Get the code of this repository
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # 2. Install Node.js (and cache the npm downloads between runs)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # 3. Install exactly the versions listed in package-lock.json
+      - name: Install dependencies
+        run: npm ci
+
+      # 4. Run the tests against the MongoDB container
+      - name: Run the tests
+        run: npm test
+        env:
+          TEST_MONGO_URI: mongodb://localhost:27017/notes-test
+          SESSION_SECRET: ci-test-secret
