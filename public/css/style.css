@@ -68,15 +68,6 @@ header {
     position: relative;
 }
 
-.page-title::after {
-    content: "";
-    display: block;
-    width: 70px;
-    height: 4px;
-    background-color: #FFD700;
-    margin: 10px auto 0;
-    border-radius: 10px;
-}
 
 /* Welcome message */
 .welcome {
